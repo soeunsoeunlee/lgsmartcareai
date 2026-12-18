@@ -1,6 +1,6 @@
 import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Activity, ChevronDown, Droplets, Lock, MessageCircle, Mouse, Play, RotateCcw, RotateCw, Search, Square, WashingMachine, Waves, X } from 'lucide-react'
-import { courses, displayErrorCode, formatTime, useSimulator, type Course, type Washer } from '../state/simulator'
+import { conditions, courses, displayErrorCode, formatTime, useSimulator, type Condition, type Course, type Washer } from '../state/simulator'
 import { connectBoard, disconnectBoard, isWebSerialSupported, sendToBoard, type BoardStatus } from '../board/serial'
 import { playAnomaly, setAudioOutput, startNormal, stopAllAudio, stopAnomaly, stopNormal, supportsOutputSelection, type AnomalyType } from '../audio/mixer'
 import { CONSULT_URL, diagnose, soundChatPath, type Diagnosis } from '../services/smartcare'
@@ -290,7 +290,7 @@ export function App() {
   const model = models[state.washer]
   const seconds = Math.ceil(state.remainingMs / 1000)
   const remainingPercent = state.remainingMs / (courses[state.course].seconds * 10)
-  const abnormal = state.condition === 'abnormal'
+  const abnormal = state.condition !== 'normal'
   usePublishDisplayCode(displayErrorCode(state.condition))
 
   useEffect(() => {
@@ -313,7 +313,7 @@ export function App() {
         setAnomalyLabel(buttonNames[type])
         setShowWarning(true)
         setPhoneChat(null)
-        dispatch({ type: 'condition', value: 'abnormal' })
+        dispatch({ type: 'condition', value: 'E1' })
         runDiagnosis(type)
       }
       if (delayRef.current === 0) show()
@@ -447,9 +447,12 @@ export function App() {
             </div>
             <div className="select-wrap">
               <select aria-labelledby="condition-heading" value={state.condition}
-                onChange={event => { window.clearTimeout(displayTimer.current); setAnomalyLabel(''); dispatch({ type: 'condition', value: event.target.value === 'abnormal' ? 'abnormal' : 'normal' }) }}>
-                <option value="normal">정상 시나리오</option>
-                <option value="abnormal">이상 시나리오</option>
+                onChange={event => {
+                  window.clearTimeout(displayTimer.current)
+                  setAnomalyLabel('')
+                  dispatch({ type: 'condition', value: event.target.value as Condition })
+                }}>
+                {Object.entries(conditions).map(([code, label]) => <option key={code} value={code}>{label}</option>)}
               </select>
               <ChevronDown size={15} aria-hidden="true" />
             </div>
