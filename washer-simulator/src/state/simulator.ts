@@ -7,7 +7,9 @@ export const conditions = {
   OE: 'OE · 배수 불량',
   IE: 'IE · 급수 불량',
   UE: 'UE · 탈수 중 세탁물 쏠림',
-  E1: 'E1 · 이상음 시연',
+  S01: 'S01 · 금속 충돌음 (시연용)',
+  S03: 'S03 · 덜덜 진동 (시연용)',
+  S04: 'S04 · 끊끊 마찰음 (시연용)',
 } as const
 
 export type Condition = keyof typeof conditions
